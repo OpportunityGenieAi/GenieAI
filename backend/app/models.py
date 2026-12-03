@@ -64,6 +64,7 @@ class Scholarship(Base):
     deadline_date = Column(Date, nullable=True)
     last_verified = Column(Date, nullable=True)
     is_active = Column(Boolean, nullable=False, default=True, server_default="true")
+    details = Column(JSON, nullable=True)  # Request Info page content
 
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)

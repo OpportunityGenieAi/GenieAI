@@ -8,6 +8,7 @@ def ensure_columns() -> None:
     db = SessionLocal()
     try:
         db.execute(text("ALTER TABLE scholarships ADD COLUMN IF NOT EXISTS funding_amount VARCHAR"))
+        db.execute(text("ALTER TABLE scholarships ADD COLUMN IF NOT EXISTS details JSON"))
         db.commit()
     except Exception as e:  # e.g. brand-new database: create_all makes the column instead
         db.rollback()
