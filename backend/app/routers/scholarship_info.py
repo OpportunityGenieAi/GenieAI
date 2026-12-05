@@ -147,3 +147,64 @@ def check_eligibility(sid: str, db: Session = Depends(get_db), user: User = Depe
     result["scholarship"] = s.name
     _CACHE[key] = (now, result)
     return result
+
+
+# ---- Admin: write the Request Info details by hand ---------------------------------------
+from pydantic import BaseModel  # noqa: E402
+from app.deps import get_current_admin  # noqa: E402
+
+
+class DetailsIn(BaseModel):
+    intro: str = ""
+    disciplines: list = []
+    funding: str = ""
+    period: str = ""
+    fee: str = ""
+    academic: str = ""
+    language: list = []
+    interview: str = "Not confirmed"
+    documents: list = []
+    process: list = []
+    crucial: list = []
+    confidence: str = "high"
+
+
+def clean_details(data: dict) -> Optional[dict]:
+    """Tidy admin input. Returns None when everything is empty (clears the details)."""
+    def lst(v, n, m=260):
+        return [str(x).strip()[:m] for x in v if str(x).strip()][:n] if isinstance(v, list) else []
+
+    lang = []
+    for r in data.get("language") or []:
+        if isinstance(r, dict) and str(r.get("test", "")).strip():
+            lang.append({"test": str(r["test"]).strip()[:40], "score": str(r.get("score", "")).strip()[:40]})
+    out = {
+        "intro": str(data.get("intro", "")).strip()[:900],
+        "disciplines": lst(data.get("disciplines"), 12, 60),
+        "funding": str(data.get("funding", "")).strip()[:700],
+        "period": str(data.get("period", "")).strip()[:300],
+        "fee": str(data.get("fee", "")).strip()[:200],
+        "academic": str(data.get("academic", "")).strip()[:1200],
+        "language": lang[:8],
+        "interview": str(data.get("interview", "Not confirmed")).strip()[:30] or "Not confirmed",
+        "documents": lst(data.get("documents"), 15),
+        "process": lst(data.get("process"), 12),
+        "crucial": lst(data.get("crucial"), 8),
+        "confidence": data.get("confidence") if data.get("confidence") in ("high", "medium", "low") else "high",
+    }
+    has_content = any(out[k] for k in ("intro", "disciplines", "funding", "period", "fee", "academic",
+                                       "language", "documents", "process", "crucial"))
+    if not has_content:
+        return None
+    from datetime import date
+    out["updated"] = date.today().isoformat()
+    out["manual"] = True   # written by an admin: the AI generator will never overwrite it
+    return out
+
+
+@router.put("/{sid}/details")
+def save_details(sid: str, payload: DetailsIn, db: Session = Depends(get_db), admin: User = Depends(get_current_admin)):
+    s = _get(db, sid)
+    s.details = clean_details(payload.model_dump())
+    db.commit()
+    return {"ok": True, "details": s.details}

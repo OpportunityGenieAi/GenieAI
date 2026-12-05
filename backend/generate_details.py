@@ -107,7 +107,8 @@ def main():
     preview, done, failed = [], 0, 0
     try:
         rows = db.query(Scholarship).order_by(Scholarship.name).all()
-        todo = [s for s in rows if (a.force or not getattr(s, "details", None)) and a.only.lower() in s.name.lower()]
+        todo = [s for s in rows if (a.force or not getattr(s, "details", None)) and a.only.lower() in s.name.lower()
+                and not (getattr(s, "details", None) or {}).get("manual")]
         if a.limit:
             todo = todo[: a.limit]
         print(f"{len(todo)} scholarship(s) to write ({len(rows)} in the catalog).")
