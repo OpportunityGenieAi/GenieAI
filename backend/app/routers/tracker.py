@@ -6,7 +6,7 @@ from app.deps import get_current_user, require_premium
 from app.models import Scholarship, TrackerEntry, User
 from app.schemas import TrackerEntryOut, TrackerStatusUpdate
 
-router = APIRouter(prefix="/tracker", tags=["tracker"], dependencies=[Depends(require_premium)])
+router = APIRouter(prefix="/tracker", tags=["tracker"], dependencies=[Depends(get_current_user)])
 
 VALID_STATUSES = {"saved", "applied", "interview", "accepted", "rejected"}
 
