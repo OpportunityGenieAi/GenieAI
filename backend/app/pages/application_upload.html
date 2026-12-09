@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Upload your documents - OpportunityGenie</title>
+<style>
+:root{--blue:#1a56db;--ink:#14213d;--soft:#5b6b82;--line:#dfe5ee;--bg:#f4f7fb;--red:#c0392b;--green:#13795b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:520px;margin:0 auto;padding:24px 18px 48px}
+h1{font-size:21px;margin:0 0 6px}p{margin:0 0 14px;color:var(--soft)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:6px 18px;margin-bottom:16px}
+.slot{padding:14px 0;border-top:1px solid var(--line)}.slot:first-child{border-top:0}
+.label{font-weight:700}.req{color:var(--red);font-size:13px;font-weight:600;margin-left:6px}
+.file{color:var(--green);font-size:14px;margin:4px 0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.none{color:var(--soft);font-size:14px;margin:4px 0 8px}
+.row{display:flex;gap:10px}
+.btn{flex:1;border:0;border-radius:12px;background:var(--blue);color:#fff;font:600 15px system-ui;padding:11px;text-align:center;cursor:pointer}
+.btn.alt{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}.btn[disabled]{opacity:.5}
+.rm{flex:0 0 auto;background:none;border:0;color:var(--red);font:600 14px system-ui;cursor:pointer;padding:0 6px}
+#msg{min-height:22px;font-weight:600;margin:0 0 12px}.err{color:var(--red)}.ok{color:var(--green)}
+small{color:var(--soft)}
+</style></head><body><main>
+<h1>Upload your documents</h1>
+<p>Add what you have. Your CV is required. A new upload replaces the old one in the same box.</p>
+<div id="msg" role="status"></div>
+<div class="card" id="slots"></div>
+<input id="pick" type="file" accept=".pdf,.doc,.docx,.txt,.rtf,.odt" hidden>
+<small>PDF, Word, TXT, RTF or ODT &middot; up to 5 MB each.</small>
+<div class="card" style="padding:16px 18px;margin-top:16px"><b>All done?</b><p style="margin:6px 0 0">Close this page and go back to the OpportunityGenie app. Tap <b>Refresh</b> next to your documents, then press <b>Confirm and send</b>.</p></div>
+</main>
+<script>
+(function(){
+  var KINDS=[['cv','CV / Resume',true],['motivation','Motivation letter',false],['sop','Statement of purpose',false],['language','IELTS / TOEFL certificate',false],['other','Other document',false]];
+  var token=(location.hash||'').replace(/^#t=/,'');
+  var base=location.pathname.replace(/\/upload-page\/?$/,'');
+  var msg=document.getElementById('msg'),slots=document.getElementById('slots'),pick=document.getElementById('pick');
+  var current=null,files=[];
+  function say(t,c){msg.textContent=t||'';msg.className=c||''}
+  function fmt(n){return n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB'}
+  function call(method,extra,body){
+    return fetch(base+'/upload/'+encodeURIComponent(token)+(extra||''),{method:method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined})
+      .then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(!r.ok)throw new Error(typeof j.detail==='string'?j.detail:'Something went wrong. Please try again.');return j})});
+  }
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+  function render(d){
+    files=d.files||[];slots.innerHTML='';
+    KINDS.forEach(function(k){
+      var f=files.filter(function(x){return x.kind===k[0]})[0];
+      var s=el('div','slot'),l=el('div','label',k[1]);
+      if(k[2]){l.appendChild(el('span','req','required'))}
+      s.appendChild(l);
+      s.appendChild(f?el('div','file','✓ '+f.filename+' ('+fmt(f.size)+')'):el('div','none','Nothing uploaded yet'));
+      var row=el('div','row');
+      var b=el('button','btn'+(f?' alt':''),f?'Replace':'Choose file');
+      b.onclick=function(){current=k[0];pick.click()};
+      row.appendChild(b);
+      if(f){var x=el('button','rm','Remove');x.onclick=function(){call('DELETE','/'+f.id).then(render).catch(function(e){say(e.message,'err')})};row.appendChild(x)}
+      s.appendChild(row);slots.appendChild(s);
+    });
+  }
+  if(!token){say('This link is incomplete. Please open it again from the app.','err');return}
+  call('GET').then(render).catch(function(e){say(e.message,'err')});
+  pick.onchange=function(){
+    var f=pick.files&&pick.files[0];pick.value='';if(!f||!current)return;
+    if(f.size>5*1024*1024){say('That file is larger than 5 MB.','err');return}
+    say('Uploading…');
+    var rd=new FileReader(),kind=current;
+    rd.onload=function(){
+      call('POST','',{kind:kind,filename:f.name,data:String(rd.result).split(',')[1]||''})
+        .then(function(d){render(d);say('Uploaded ✓','ok')})
+        .catch(function(e){say(e.message,'err')});
+    };
+    rd.onerror=function(){say('That file could not be read.','err')};
+    rd.readAsDataURL(f);
+  };
+})();
+</script></body></html>
