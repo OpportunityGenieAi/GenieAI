@@ -76,10 +76,14 @@ class ScholarshipIn(BaseModel):
     blurb: str = ""
 
 
+import datetime as _datetime
+
+
 class ScholarshipOut(ScholarshipIn):
     id: str
     match_score: Optional[int] = None
     match_tier: Optional[str] = None
+    created_at: Optional[_datetime.datetime] = None
 
     class Config:
         from_attributes = True
