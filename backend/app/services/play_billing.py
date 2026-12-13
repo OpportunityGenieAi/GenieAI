@@ -174,11 +174,42 @@ def apply_subscription(
     return row
 
 
+_REFRESH_AFTER = timedelta(minutes=10)
+_WAITING_STATES = {"SUBSCRIPTION_STATE_PENDING", "SUBSCRIPTION_STATE_ON_HOLD", ""}
+
+
+def _needs_refresh(row: PlaySubscription, now: Optional[datetime] = None) -> bool:
+    """True when what we stored may be out of date: a payment still waiting, or a renewal that is due or just happened."""
+    now = now or datetime.utcnow()
+    if not row.purchase_token:
+        return False
+    if row.updated_at and now - row.updated_at < _REFRESH_AFTER:
+        return False  # we asked Google very recently
+    waiting = (row.state or "") in _WAITING_STATES
+    renewal_due = bool(row.auto_renewing and row.expires_at and row.expires_at <= now + timedelta(hours=1))
+    return waiting or renewal_due
+
+
+def _refresh_rows(db: Session, rows: list) -> None:
+    """Asks Google again about stale rows, so a payment that cleared later, or a renewal, is picked up without the app."""
+    for row in rows:
+        if not _needs_refresh(row):
+            continue
+        try:
+            apply_subscription(db, row.purchase_token, fetch_subscription(row.purchase_token))
+        except Exception:
+            db.rollback()
+            logger.warning("Could not refresh a Play subscription", exc_info=True)
+
+
 def is_premium_user(db: Session, user: User) -> bool:
     """True if the student has paid (or is an admin). Ignores the gating date."""
     if user.is_admin:
         return True
     rows = db.query(PlaySubscription).filter(PlaySubscription.user_id == str(user.id)).all()
+    if any(_needs_refresh(r) for r in rows):
+        _refresh_rows(db, rows)
+        rows = db.query(PlaySubscription).filter(PlaySubscription.user_id == str(user.id)).all()
     if rows:
         return any(is_entitled(r) for r in rows)
     return user.subscription_tier == "premium"
