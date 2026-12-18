@@ -81,6 +81,7 @@ import datetime as _datetime
 
 class ScholarshipOut(ScholarshipIn):
     id: str
+    image_url: Optional[str] = None
     match_score: Optional[int] = None
     match_tier: Optional[str] = None
     created_at: Optional[_datetime.datetime] = None

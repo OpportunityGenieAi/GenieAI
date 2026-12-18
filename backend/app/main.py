@@ -16,6 +16,8 @@ from app.routers import scholarship_info
 from app.routers import app_version
 from app import models_consultation  # noqa: F401  (registers the consultation tables)
 from app.routers import consultations
+from app import models_images  # noqa: F401  (registers the scholarship_images table)
+from app.routers import scholarship_images
 from app import models_home  # noqa: F401  (registers the scholarship_views table)
 from app.routers import home_feed
 from app import models_appservice  # noqa: F401  (registers the application-service tables)
@@ -67,6 +69,7 @@ app.include_router(articles.router)
 app.include_router(scholarship_info.router)
 app.include_router(app_version.router)
 app.include_router(consultations.router)
+app.include_router(scholarship_images.router)
 app.include_router(home_feed.router)
 app.include_router(application_service.router)
 
