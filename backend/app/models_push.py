@@ -1,4 +1,4 @@
-"""Expo push tokens: one row per device that allowed notifications."""
+"""Expo push tokens: one row per device that allowed notifications. user_id is empty for visitors without an account."""
 from datetime import datetime
 
 from sqlalchemy import Boolean, Column, DateTime, ForeignKey, String
@@ -15,7 +15,7 @@ class PushToken(Base):
     user_id = Column(
         UUID(as_uuid=False),
         ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False,
+        nullable=True,
         index=True,
     )
     token = Column(String, unique=True, nullable=False, index=True)
