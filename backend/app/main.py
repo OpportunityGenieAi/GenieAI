@@ -10,6 +10,9 @@ from app.database import Base, SessionLocal, engine
 from app.models import Scholarship
 from app.routers import advisor, auth, profile, scholarships, share, tracker
 from app.routers import notifications
+from app.routers import reminders
+from app import models_reminders  # noqa: F401  (registers the table)
+from app.services.reminders import start_reminder_scheduler
 from app.routers import articles
 from app import article_model  # noqa: F401  (registers the articles table)
 from app.routers import scholarship_info
@@ -65,6 +68,8 @@ app.include_router(settings_router.router)
 app.include_router(share.router)
 app.include_router(subscription.router)
 app.include_router(notifications.router)
+app.include_router(reminders.router)
+app.add_event_handler("startup", start_reminder_scheduler)
 app.include_router(articles.router)
 app.include_router(scholarship_info.router)
 app.include_router(app_version.router)
