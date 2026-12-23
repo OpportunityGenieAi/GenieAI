@@ -1,3 +1,4 @@
+import os
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, PlainTextResponse
@@ -31,9 +32,12 @@ from app.seed_data import SEED_SCHOLARSHIPS
 from app.services.schema_patch import ensure_columns  # noqa: E402
 ensure_columns()
 
-app = FastAPI(title=settings.APP_NAME, version="0.1.0")
-
-
+# API docs are off in production (they list every endpoint). Set ENABLE_API_DOCS=true to turn them on locally.
+_DOCS_ON = os.getenv("ENABLE_API_DOCS", "").lower() in ("1", "true", "yes")
+app = FastAPI(title=settings.APP_NAME, version="0.1.0",
+              docs_url="/docs" if _DOCS_ON else None,
+              redoc_url="/redoc" if _DOCS_ON else None,
+              openapi_url="/openapi.json" if _DOCS_ON else None)
 def _validation_message(errors) -> str:
     parts = []
     for e in errors:
