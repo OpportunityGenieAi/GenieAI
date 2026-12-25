@@ -2,14 +2,14 @@
   "expo": {
     "name": "OpportunityGenie AI",
     "slug": "opportunitygenie-ai",
-    "version": "0.1.0",
-    "orientation": "portrait",
+    "version": "0.4.3",
+    "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "splash": {
-      "image": "./assets/splash.png",
+      "image": "./assets/launch-logo.png",
       "resizeMode": "contain",
-      "backgroundColor": "#EEF1FB"
+      "backgroundColor": "#FFFFFF"
     },
     "assetBundlePatterns": [
       "**/*"
@@ -19,11 +19,30 @@
       "bundleIdentifier": "com.opportunitygenie.ai"
     },
     "android": {
-      "package": "com.opportunitygenie.ai",
+      "package": "opportunitygenie.org",
+      "versionCode": 2,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#EEF1FB"
-      }
+        "backgroundColor": "#FFFFFF"
+      },
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "opportunitygenie.org",
+              "pathPrefix": "/s/"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
+      ],
+      "googleServicesFile": "./google-services.json"
     },
     "web": {
       "bundler": "metro",
@@ -31,18 +50,47 @@
     },
     "plugins": [
       [
+        "expo-build-properties",
+        {
+          "android": {
+            "compileSdkVersion": 36,
+            "targetSdkVersion": 36,
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true
+          }
+        }
+      ],
+      [
         "./plugins/withGoogleMobileAds.js",
         {
-          "androidAppId": "ca-app-pub-3940256099942544~3347511713",
+          "androidAppId": "ca-app-pub-9273621287213519~7477809923",
           "iosAppId": "ca-app-pub-3940256099942544~1458002511"
         }
-      ]
+      ],
+      "expo-font",
+      "expo-secure-store",
+      "expo-status-bar",
+      "expo-notifications",
+      "@react-native-google-signin/google-signin",
+      "expo-iap"
     ],
     "extra": {
       "apiBaseUrl": "https://opportunitygenie.org",
+      "apiFallbackUrl": "https://opportunitygenie-api-production-cee3.up.railway.app",
       "eas": {
         "projectId": "9e4861f4-df2b-401b-b83f-f8ead4b5298e"
-      }
+      },
+      "googleWebClientId": "817061632208-n0j6llrj4qjsfmgm4r9jlh41chfq1ecc.apps.googleusercontent.com"
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/9e4861f4-df2b-401b-b83f-f8ead4b5298e"
     }
+  },
+  "react-native-google-mobile-ads": {
+    "android_app_id": "ca-app-pub-9273621287213519~7477809923",
+    "ios_app_id": "ca-app-pub-3940256099942544~1458002511"
   }
 }
