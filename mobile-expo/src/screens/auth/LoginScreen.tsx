@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Image, Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { colors, fonts } from '../../theme/colors';
 import { useAuth } from '../../context/AuthContext';
+import PasswordInput from '../../components/PasswordInput';
 
 export default function LoginScreen() {
   const navigation = useNavigation<any>();
-  const { login, error } = useAuth();
+  const { login, loginWithGoogle, error } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -21,6 +22,13 @@ export default function LoginScreen() {
     if (result === 'unverified') navigation.replace('VerifyEmail', { email: email.trim(), autoResend: true });
   };
 
+  const googleSubmit = async () => {
+    setSubmitting(true);
+    const result = await loginWithGoogle();
+    setSubmitting(false);
+    if (result === 'ok') navigation.goBack();
+  };
+
   return (
     <View style={styles.container}>
       <Text style={styles.heading}>Welcome back</Text>
@@ -29,12 +37,37 @@ export default function LoginScreen() {
         <View style={styles.errorBox}><Text style={styles.errorText}>{error}</Text></View>
       )}
       <Text style={styles.label}>Email</Text>
-      <TextInput style={styles.input} value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" />
+      <TextInput
+        style={styles.input}
+        value={email}
+        onChangeText={setEmail}
+        autoCapitalize="none"
+        autoCorrect={false}
+        autoComplete="email"
+        textContentType="emailAddress"
+        keyboardType="email-address"
+      />
       <Text style={styles.label}>Password</Text>
-      <TextInput style={styles.input} value={password} onChangeText={setPassword} secureTextEntry />
+      <PasswordInput
+        value={password}
+        onChangeText={setPassword}
+        placeholder="Enter your password"
+        onSubmitEditing={submit}
+        returnKeyType="go"
+      />
 
       <Pressable style={styles.primaryBtn} onPress={submit} disabled={submitting}>
         {submitting ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryBtnText}>Log in</Text>}
+      </Pressable>
+
+      <View style={styles.orRow}>
+        <View style={styles.orLine} />
+        <Text style={styles.orText}>or</Text>
+        <View style={styles.orLine} />
+      </View>
+      <Pressable style={styles.googleBtn} onPress={googleSubmit} disabled={submitting}>
+        <Image source={require('../../../assets/google-g.png')} style={styles.googleLogo} />
+        <Text style={styles.googleBtnText}>Continue with Google</Text>
       </Pressable>
 
       <Pressable style={{ marginTop: 16, alignItems: 'center' }} onPress={() => navigation.navigate('ForgotPassword')}>
@@ -63,6 +96,12 @@ const styles = StyleSheet.create({
   input: { backgroundColor: colors.grayTint, borderRadius: 10, paddingHorizontal: 13, paddingVertical: 12, fontFamily: fonts.regular, fontSize: 14, color: colors.ink },
   primaryBtn: { backgroundColor: colors.blue, borderRadius: 12, paddingVertical: 14, alignItems: 'center', marginTop: 20 },
   primaryBtnText: { fontFamily: fonts.bold, fontSize: 14, color: '#fff' },
+  orRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 18 },
+  orLine: { flex: 1, height: 1, backgroundColor: colors.line },
+  orText: { fontFamily: fonts.regular, fontSize: 12, color: colors.inkSoft },
+  googleBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, borderWidth: 1, borderColor: '#747775', backgroundColor: colors.card, borderRadius: 12, paddingVertical: 12, marginTop: 14 },
+  googleLogo: { width: 20, height: 20 },
+  googleBtnText: { fontFamily: fonts.bold, fontSize: 14, color: '#1F1F1F' },
   linkText: { fontFamily: fonts.bold, fontSize: 13, color: colors.blue },
   footerLinkText: { fontFamily: fonts.regular, fontSize: 12, color: colors.inkSoft, textDecorationLine: 'underline' },
 });

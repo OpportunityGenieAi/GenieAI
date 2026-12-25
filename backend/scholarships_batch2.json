@@ -1,0 +1,338 @@
+[
+ {
+  "name": "Invest Your Talent in Italy",
+  "provider": "Italian Ministry of Foreign Affairs (MAECI)",
+  "country": "Italy",
+  "level": "Various levels",
+  "field": "All fields",
+  "funding": "Varies by programme",
+  "deadline_window": "Check official site",
+  "official_link": "https://investyourtalentitaly.esteri.it/",
+  "tags": [
+   "Government"
+  ],
+  "blurb": "Invest Your Talent in Italy is an Italian government programme that helps international students from selected countries study at partner Italian universities. It combines a scholarship with support for settling in and, for some tracks, internships with Italian companies. Check the official site for eligible countries, courses and application dates."
+ },
+ {
+  "name": "MAECI Scholarships",
+  "provider": "Italian Ministry of Foreign Affairs (MAECI)",
+  "country": "Italy",
+  "level": "Various levels",
+  "field": "All fields",
+  "funding": "Varies by programme",
+  "deadline_window": "Check official site",
+  "official_link": "https://studyinitaly.esteri.it/",
+  "tags": [
+   "Government"
+  ],
+  "blurb": "The MAECI scholarships are offered by Italy's Ministry of Foreign Affairs and International Cooperation to foreign students and researchers who want to study or research in Italy. Awards usually cover a monthly allowance, and conditions vary by programme. Review eligibility and application deadlines on the official Study in Italy portal."
+ },
+ {
+  "name": "DSU Regional Financial Aid",
+  "provider": "DSU Toscana (Tuscany right-to-study agency)",
+  "country": "Italy",
+  "level": "Various levels",
+  "field": "All fields",
+  "funding": "Partially funded",
+  "deadline_window": "Check official site",
+  "official_link": "https://www.dsu.toscana.it/",
+  "tags": [
+   "Regional Government"
+  ],
+  "blurb": "DSU regional financial aid is support for university students in Tuscany, run by the regional right-to-study agency. It can include scholarships, subsidised accommodation and meal services for eligible students, including international students in Tuscany. Requirements depend on income and academic merit, so check the official site for current call dates."
+ },
+ {
+  "name": "Kuwait Government Scholarships",
+  "provider": "Kuwait Ministry of Higher Education",
+  "country": "Kuwait",
+  "level": "Various levels",
+  "field": "All fields",
+  "funding": "Varies by programme",
+  "deadline_window": "Check official site",
+  "official_link": "https://mohe.edu.kw/",
+  "tags": [
+   "Government"
+  ],
+  "blurb": "Kuwait Government Scholarships are offered through the Ministry of Higher Education to support students pursuing university study. Opportunities and eligibility rules often differ from year to year, and some awards are limited to particular nationalities. Visit the official ministry website to confirm what is currently open and how to apply."
+ },
+ {
+  "name": "KAUST Fellowship",
+  "provider": "King Abdullah University of Science and Technology (KAUST)",
+  "country": "Saudi Arabia",
+  "level": "Master's / PhD",
+  "field": "All fields",
+  "funding": "Fully-funded",
+  "deadline_window": "Check official site",
+  "official_link": "https://www.kaust.edu.sa/",
+  "tags": [
+   "Institutional"
+  ],
+  "blurb": "The KAUST Fellowship supports master's and PhD students at King Abdullah University of Science and Technology in Saudi Arabia. Admitted students typically receive funding that includes tuition and a living stipend, along with advanced research facilities. Applicants apply through the university's admissions process, so check the official site for requirements."
+ },
+ {
+  "name": "Saudi Government Scholarships",
+  "provider": "Saudi Ministry of Education",
+  "country": "Saudi Arabia",
+  "level": "Various levels",
+  "field": "All fields",
+  "funding": "Varies by programme",
+  "deadline_window": "Check official site",
+  "official_link": "https://studyinsaudi.moe.gov.sa/",
+  "tags": [
+   "Government"
+  ],
+  "blurb": "Saudi Government Scholarships are offered by the Ministry of Education to attract international students to universities across Saudi Arabia. Awards commonly support study at undergraduate and postgraduate levels, with benefits that can include tuition, a monthly allowance and accommodation. Conditions vary by university, so check the Study in Saudi portal."
+ },
+ {
+  "name": "IKY State Scholarships",
+  "provider": "IKY (Greek State Scholarships Foundation)",
+  "country": "Greece",
+  "level": "Various levels",
+  "field": "All fields",
+  "funding": "Varies by programme",
+  "deadline_window": "Check official site",
+  "official_link": "https://www.iky.gr/",
+  "tags": [
+   "Government"
+  ],
+  "blurb": "The IKY State Scholarships are managed by Greece's State Scholarships Foundation, which supports higher education. Programmes and eligibility depend on the call, and some are aimed at foreign students or researchers who wish to study in Greece. Visit the official IKY website for the latest announcements, requirements and application instructions."
+ },
+ {
+  "name": "The World in Serbia Project",
+  "provider": "Serbian Ministry of Education",
+  "country": "Serbia",
+  "level": "Various levels",
+  "field": "All fields",
+  "funding": "Varies by programme",
+  "deadline_window": "Check official site",
+  "official_link": "https://www.mpn.gov.rs/",
+  "tags": [
+   "Government"
+  ],
+  "blurb": "The World in Serbia project is a Serbian government programme that offers scholarships to international students for study at Serbian universities. It is run through the Ministry of Education and promotes educational ties with other countries. Eligibility, study levels and deadlines are announced in each call, so check the website."
+ },
+ {
+  "name": "Czech Government Scholarships",
+  "provider": "Czech Ministry of Education, Youth and Sports",
+  "country": "Czech Republic",
+  "level": "Various levels",
+  "field": "All fields",
+  "funding": "Varies by programme",
+  "deadline_window": "Check official site",
+  "official_link": "https://www.msmt.cz/",
+  "tags": [
+   "Government"
+  ],
+  "blurb": "Czech Government Scholarships are offered by the Ministry of Education, Youth and Sports to foreign students and researchers wishing to study or research in the Czech Republic. Schemes differ by country and level, with benefits that can include a monthly stipend. Check the official site for calls, requirements and deadlines."
+ },
+ {
+  "name": "Taiwan Scholarship (MOE)",
+  "provider": "Taiwan Ministry of Education",
+  "country": "Taiwan",
+  "level": "Various levels",
+  "field": "All fields",
+  "funding": "Varies by programme",
+  "deadline_window": "Check official site",
+  "official_link": "https://www.studyintaiwan.org/",
+  "tags": [
+   "Government"
+  ],
+  "blurb": "The Taiwan Scholarship from the Ministry of Education supports international students who want to study at Taiwanese universities. It offers a monthly stipend, and eligibility depends on nationality, academic record and the chosen university. Applicants should use the Study in Taiwan portal to find participating programmes, requirements and application dates."
+ },
+ {
+  "name": "International Higher Education Scholarship (ICDF)",
+  "provider": "ICDF Taiwan",
+  "country": "Taiwan",
+  "level": "Various levels",
+  "field": "All fields",
+  "funding": "Varies by programme",
+  "deadline_window": "Check official site",
+  "official_link": "https://www.icdf.org.tw/",
+  "tags": [
+   "Government"
+  ],
+  "blurb": "The International Higher Education Scholarship Programme is run by Taiwan's ICDF for students from partner countries. It supports study at Taiwanese universities and focuses on fields linked to development, such as agriculture, health and technology. Conditions depend on the programme, so check the ICDF website for eligible countries and deadlines."
+ },
+ {
+  "name": "Vietnamese Government Scholarships",
+  "provider": "Vietnam Ministry of Education and Training",
+  "country": "Vietnam",
+  "level": "Various levels",
+  "field": "All fields",
+  "funding": "Varies by programme",
+  "deadline_window": "Check official site",
+  "official_link": "http://vied.vn/",
+  "tags": [
+   "Government"
+  ],
+  "blurb": "Vietnamese Government Scholarships give international students the chance to study in Vietnam, supporting degree and Vietnamese-language programmes through agreements with partner countries. Benefits can include tuition support and a living allowance, depending on the specific scheme. Check the official site for current opportunities, requirements and instructions on how to apply."
+ },
+ {
+  "name": "Global Korea Scholarship (GKS)",
+  "provider": "NIIED / Korean Ministry of Education",
+  "country": "South Korea",
+  "level": "Undergraduate / Graduate",
+  "field": "All fields",
+  "funding": "Fully-funded",
+  "deadline_window": "Check official site",
+  "official_link": "https://www.studyinkorea.go.kr/",
+  "tags": [
+   "Government"
+  ],
+  "blurb": "The Global Korea Scholarship is a South Korean government programme for international students who want to pursue undergraduate or graduate degrees in Korea. It includes tuition, a monthly allowance, airfare and Korean-language training. Applicants apply through Korean embassies or selected universities, so check the Study in Korea site for timelines."
+ },
+ {
+  "name": "Romanian Government (MFA) Scholarships",
+  "provider": "Romanian Ministry of Foreign Affairs",
+  "country": "Romania",
+  "level": "Bachelor's / Master's / PhD",
+  "field": "All fields",
+  "funding": "Varies by programme",
+  "deadline_window": "Check official site",
+  "official_link": "https://scholarships.mofa.ro/",
+  "tags": [
+   "Government"
+  ],
+  "blurb": "The Romanian Government scholarships are offered through the Ministry of Foreign Affairs to international students who wish to study in Romania. They can cover bachelor's, master's, doctoral and preparatory language study, with support that may include tuition and a stipend. Check the scholarships portal for eligibility, places and application dates."
+ },
+ {
+  "name": "Pan-African University Scholarships",
+  "provider": "Pan-African University (African Union)",
+  "country": "Africa",
+  "level": "Master's / PhD",
+  "field": "All fields",
+  "funding": "Varies by programme",
+  "deadline_window": "Check official site",
+  "official_link": "https://pau-au.africa/",
+  "tags": [
+   "Regional Organization"
+  ],
+  "blurb": "The Pan-African University scholarships support African students pursuing master's and PhD studies at PAU institutes across Africa. The university is an African Union initiative focused on science, technology, governance and related fields. Scholarship terms and eligibility are set in each call, so check the official website for requirements and deadlines."
+ },
+ {
+  "name": "Mastercard Foundation Scholars Program",
+  "provider": "Mastercard Foundation",
+  "country": "Africa",
+  "level": "Various levels",
+  "field": "All fields",
+  "funding": "Fully-funded",
+  "deadline_window": "Check official site",
+  "official_link": "https://mastercardfdn.org/",
+  "tags": [
+   "Foundation"
+  ],
+  "blurb": "The Mastercard Foundation Scholars Program supports talented young people from Africa, especially those who face financial barriers, to study at partner universities. It focuses on developing leaders who will contribute to their communities. Scholars often receive comprehensive support and mentoring. Apply through the partner institutions listed on the foundation's website."
+ },
+ {
+  "name": "Türkiye Bursları",
+  "provider": "Presidency for Turks Abroad and Related Communities (YTB)",
+  "country": "Turkey",
+  "level": "Undergraduate / Master's / PhD",
+  "field": "All fields",
+  "funding": "Fully-funded",
+  "deadline_window": "Check official site",
+  "official_link": "https://www.turkiyeburslari.gov.tr/",
+  "tags": [
+   "Government"
+  ],
+  "blurb": "Türkiye Bursları is the Turkish government's flagship scholarship, open to international students for undergraduate, master's and doctoral study in Turkey. It typically covers tuition, accommodation, a monthly stipend, health insurance and Turkish-language courses. Applications are made through the official online portal, so check it for the current call and requirements."
+ },
+ {
+  "name": "SI Scholarship for Global Professionals",
+  "provider": "Swedish Institute",
+  "country": "Sweden",
+  "level": "Master's",
+  "field": "All fields",
+  "funding": "Fully-funded",
+  "deadline_window": "Check official site",
+  "official_link": "https://si.se/",
+  "tags": [
+   "Government"
+  ],
+  "blurb": "The Swedish Institute Scholarship for Global Professionals supports professionals from selected countries who want a master's degree in Sweden, with a focus on sustainable development and leadership. It generally covers tuition, living costs, travel and insurance. Eligibility rules and countries change by call, so read the official information before applying."
+ },
+ {
+  "name": "Swiss Excellence Scholarships",
+  "provider": "Swiss State Secretariat for Education, Research and Innovation",
+  "country": "Switzerland",
+  "level": "Postgraduate / PhD",
+  "field": "All fields",
+  "funding": "Varies by programme",
+  "deadline_window": "Check official site",
+  "official_link": "https://www.sbfi.admin.ch/",
+  "tags": [
+   "Government"
+  ],
+  "blurb": "The Swiss Government Excellence Scholarships help foreign researchers and artists pursue research, postgraduate or doctoral study at Swiss universities and institutions. They usually provide a monthly stipend and exemption from tuition fees, along with travel support. Eligibility varies by home country, so check the official site for the latest details."
+ },
+ {
+  "name": "NL Scholarship",
+  "provider": "Nuffic (Study in Holland)",
+  "country": "Netherlands",
+  "level": "Bachelor's / Master's",
+  "field": "All fields",
+  "funding": "Partially funded",
+  "deadline_window": "Check official site",
+  "official_link": "https://www.studyinnetherlands.nl/",
+  "tags": [
+   "Government"
+  ],
+  "blurb": "The NL Scholarship is for students from outside the European Economic Area who want to study a bachelor's or master's programme at a Dutch university. Funding is a fixed contribution, not a full ride, applied for through the university. Check the Study in Holland site for participating universities and deadlines."
+ },
+ {
+  "name": "Camões IP Scholarships",
+  "provider": "Camões, Instituto da Cooperação e da Língua",
+  "country": "Portugal",
+  "level": "Various levels",
+  "field": "All fields",
+  "funding": "Varies by programme",
+  "deadline_window": "Check official site",
+  "official_link": "https://www.instituto-camoes.pt/",
+  "tags": [
+   "Government"
+  ],
+  "blurb": "Camões, I.P. is Portugal's institute for cooperation and language, and offers scholarships to support the study of Portuguese language and culture, as well as research cooperation. Programmes differ by country and level, with conditions set per call. Visit the official Camões website to see opportunities, requirements and how to apply."
+ },
+ {
+  "name": "Manaaki New Zealand Scholarships",
+  "provider": "New Zealand Ministry of Foreign Affairs and Trade",
+  "country": "New Zealand",
+  "level": "Various levels",
+  "field": "All fields",
+  "funding": "Fully-funded",
+  "deadline_window": "Check official site",
+  "official_link": "https://www.nzscholarships.govt.nz/",
+  "tags": [
+   "Government"
+  ],
+  "blurb": "Manaaki New Zealand Scholarships are funded by the New Zealand government and support students from developing countries to study in New Zealand, with a focus on contributing to their home countries' development. They usually cover tuition, living costs and travel. Check the official site for eligible countries, courses and deadlines."
+ },
+ {
+  "name": "Danish Government Scholarships",
+  "provider": "Study in Denmark",
+  "country": "Denmark",
+  "level": "Various levels",
+  "field": "All fields",
+  "funding": "Varies by programme",
+  "deadline_window": "Check official site",
+  "official_link": "https://studyindenmark.dk/",
+  "tags": [
+   "Government"
+  ],
+  "blurb": "Danish Government Scholarships support selected international students from outside the EU and EEA who study at Danish universities. Awards and amounts differ by programme and institution, and some are for specific degrees or partner agreements. Use the Study in Denmark website to find current opportunities, eligibility rules and application dates."
+ },
+ {
+  "name": "Erasmus Mundus Joint Masters",
+  "provider": "European Commission (Erasmus+)",
+  "country": "Europe",
+  "level": "Master's",
+  "field": "All fields",
+  "funding": "Fully-funded (Erasmus Mundus)",
+  "deadline_window": "Check official site",
+  "official_link": "https://erasmus-plus.ec.europa.eu/",
+  "tags": [
+   "EU Government"
+  ],
+  "blurb": "Erasmus Mundus Joint Masters are international master's programmes delivered by a consortium of universities in Europe and beyond. Students study in at least two countries and receive a joint or multiple degree. The EU funds scholarships for selected students, and applications go directly to each programme, so check its website."
+ }
+]

@@ -1,0 +1,250 @@
+=== main.py ===
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse, PlainTextResponse
+from sqlalchemy import text
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+
+from app.config import settings
+from app.database import Base, SessionLocal, engine
+from app.models import Scholarship
+from app.routers import advisor, auth, profile, scholarships, share, tracker
+from app.routers import notifications
+from app.routers import settings as settings_router
+from app.routers import subscription
+from app.seed_data import SEED_SCHOLARSHIPS
+
+app = FastAPI(title=settings.APP_NAME, version="0.1.0")
+
+
+def _validation_message(errors) -> str:
+    parts = []
+    for e in errors:
+        loc = [str(x) for x in e.get("loc", []) if x != "body"]
+        msg = e.get("msg", "invalid value")
+        parts.append(f"{'.'.join(loc)}: {msg}" if loc else msg)
+    return "; ".join(parts)[:300]
+
+
+@app.exception_handler(RequestValidationError)
+async def on_validation_error(request: Request, exc: RequestValidationError):
+    message = _validation_message(exc.errors())
+    print(f"[422] {request.method} {request.url.path} -> {message}")  # no user content is logged
+    return JSONResponse(status_code=422, content={"detail": message})
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.allowed_origins_list,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+    )
+
+app.mount("/static", StaticFiles(directory="app/static"), name="static")
+
+app.include_router(auth.router)
+app.include_router(scholarships.router)
+app.include_router(profile.router)
+app.include_router(tracker.router)
+app.include_router(advisor.router)
+app.include_router(settings_router.router)
+app.include_router(share.router)
+app.include_router(subscription.router)
+app.include_router(notifications.router)
+
+
+@app.on_event("startup")
+def on_startup():
+    Base.metadata.create_all(bind=engine)
+    # Supabase now owns passwords, so the old credential columns must allow NULL.
+    # create_all() never alters existing tables, hence this idempotent step.
+    try:
+        with engine.begin() as conn:
+            for col in ("password_hash", "security_question", "security_answer_hash"):
+                conn.execute(text(f"ALTER TABLE users ALTER COLUMN {col} DROP NOT NULL"))
+    except Exception as exc:  # non-Postgres or table not ready; safe to skip
+        print(f"[startup] skipped users column relax: {exc}")
+
+    # Add catalog columns to the existing scholarships table (idempotent, Postgres).
+    for ddl in (
+        "ALTER TABLE scholarships ADD COLUMN IF NOT EXISTS source_url VARCHAR",
+        "ALTER TABLE scholarships ADD COLUMN IF NOT EXISTS deadline_date DATE",
+        "ALTER TABLE scholarships ADD COLUMN IF NOT EXISTS last_verified DATE",
+        "ALTER TABLE scholarships ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT TRUE",
+    ):
+        try:
+            with engine.begin() as conn:
+                conn.execute(text(ddl))
+        except Exception as exc:
+            print(f"[startup] skipped scholarships column add: {exc}")
+    db = SessionLocal()
+    try:
+        if db.query(Scholarship).count() == 0:
+            db.bulk_insert_mappings(Scholarship, SEED_SCHOLARSHIPS)
+            db.commit()
+    finally:
+        db.close()
+
+    # Load curated scholarship batches from app/data/*.csv (idempotent)
+    try:
+        from app.services.catalog_import import import_catalog
+        db = SessionLocal()
+        try:
+            import_catalog(db)
+        finally:
+            db.close()
+    except Exception as exc:  # a bad CSV must never stop the API booting
+        print(f"[catalog] import skipped: {exc}")
+
+
+@app.get("/app-ads.txt", response_class=PlainTextResponse)
+def app_ads_txt():
+    # Authorised digital sellers file for AdMob verification.
+    return "google.com, pub-9273621287213519, DIRECT, f08c47fec0942fa0\n"
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok", "app": settings.APP_NAME, "environment": settings.ENVIRONMENT}
+
+
+# --- SEO website (served last so every API route above takes priority) ---
+from pathlib import Path as _Path
+
+_WEBSITE_DIR = _Path(__file__).resolve().parent.parent / "website"
+if _WEBSITE_DIR.is_dir():
+    app.mount("/", StaticFiles(directory=str(_WEBSITE_DIR), html=True), name="website")
+=== database.py ===
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker, declarative_base
+
+from app.config import settings
+
+engine = create_engine(settings.DATABASE_URL, pool_pre_ping=True)
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+Base = declarative_base()
+
+
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+=== models.py (first 60 lines) ===
+import uuid
+from datetime import datetime
+
+from sqlalchemy import (
+    Boolean, Column, DateTime, Float, ForeignKey, Integer, String, Text, JSON
+)
+from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.orm import relationship
+
+from app.database import Base
+
+
+def gen_uuid():
+    return str(uuid.uuid4())
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id = Column(UUID(as_uuid=False), primary_key=True, default=gen_uuid)
+    name = Column(String, nullable=False)
+    email = Column(String, unique=True, index=True, nullable=False)
+
+    # Passwords and email confirmation / reset now live in Supabase Auth.
+    # These three columns are legacy: only accounts created before the
+    # Supabase switch still have values (they can keep logging in with the
+    # old password). New accounts leave them empty.
+    password_hash = Column(String, nullable=True)
+    security_question = Column(String, nullable=True)
+    security_answer_hash = Column(String, nullable=True)
+
+    is_admin = Column(Boolean, default=False, nullable=False)
+    subscription_tier = Column(String, default="free", nullable=False)  # free | premium
+    stripe_customer_id = Column(String, nullable=True)
+
+    preferred_locale = Column(String, default="en", nullable=False)
+
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    gpa_profile = relationship("GpaProfile", back_populates="user", uselist=False, cascade="all, delete-orphan")
+    academic_profile = relationship("AcademicProfile", back_populates="user", uselist=False, cascade="all, delete-orphan")
+    tracker_entries = relationship("TrackerEntry", back_populates="user", cascade="all, delete-orphan")
+
+
+from sqlalchemy import Boolean, Date  # catalog columns
+
+
+class Scholarship(Base):
+    __tablename__ = "scholarships"
+
+    id = Column(UUID(as_uuid=False), primary_key=True, default=gen_uuid)
+    name = Column(String, nullable=False)
+    provider = Column(String, nullable=False)
+    country = Column(String, nullable=False)
+    level = Column(String, nullable=False)
+    field = Column(String, default="All fields")
+    funding = Column(String, default="Fully-funded")
+    deadline_window = Column(String, nullable=False)
+    official_link = Column(String, nullable=False)
+    tags = Column(JSON, default=list)
+=== admin / auth related ===
+app/config.py:4:sensitive is hardcoded, and there is no seeded demo/admin account anywhere
+app/config.py:5:in this codebase. The first admin is created with scripts/make_admin.py.
+app/deps.py:27:def get_current_admin(user: User = Depends(get_current_user)) -> User:
+app/deps.py:28:    if not user.is_admin:
+app/models.py:32:    is_admin = Column(Boolean, default=False, nullable=False)
+app/models.py:113:    Admin-editable key/value configuration — lets the admin change things
+app/routers/auth.py:29:    user = User(name=name, email=email, is_admin=False)
+app/routers/auth.py:79:        # let them in with their old password so nobody (e.g. your admin) is locked out.
+app/routers/scholarships.py:8:from app.deps import get_current_admin, get_current_user_optional
+app/routers/scholarships.py:88:def create_scholarship(payload: ScholarshipIn, background: BackgroundTasks, db: Session = Depends(get_db), _admin: User = Depends(get_current_admin)):
+app/routers/scholarships.py:98:def update_scholarship(scholarship_id: str, payload: ScholarshipIn, db: Session = Depends(get_db), _admin: User = Depends(get_current_admin)):
+app/routers/scholarships.py:110:def delete_scholarship(scholarship_id: str, db: Session = Depends(get_db), _admin: User = Depends(get_current_admin)):
+app/routers/settings.py:4:Design: any setting can be written by an admin. A fixed allow-list of
+app/routers/settings.py:8:admin auth to read, and is never sent to the mobile app at all — those
+app/routers/settings.py:9:exist purely so an admin can update a value here instead of touching
+app/routers/settings.py:17:from app.deps import get_current_admin
+app/routers/settings.py:35:# Keys an admin is allowed to manage through this API at all (protects
+app/routers/settings.py:49:    # unit ID is saved, unless an admin has set ads_enabled explicitly.
+app/routers/settings.py:59:def list_all_settings(db: Session = Depends(get_db), _admin: User = Depends(get_current_admin)):
+app/routers/settings.py:63:    # include unset managed keys as empty, so the admin UI can show every field
+app/routers/settings.py:70:def set_setting(key: str, payload: AppSettingIn, db: Session = Depends(get_db), _admin: User = Depends(get_current_admin)):
+app/schemas.py:50:    is_admin: bool
+app/schemas.py:169:# ---------- app settings (admin-managed config) ----------
+app/scripts/make_admin.py:2:Promote an existing registered user to admin.
+app/scripts/make_admin.py:4:There is no seeded/demo admin account anywhere in this codebase — the
+app/scripts/make_admin.py:5:first admin has to be a real person who has already signed up through
+app/scripts/make_admin.py:10:    python -m app.scripts.make_admin you@yourdomain.com
+app/scripts/make_admin.py:12:To revoke admin rights:
+app/scripts/make_admin.py:14:    python -m app.scripts.make_admin you@yourdomain.com --revoke
+app/scripts/make_admin.py:24:    parser = argparse.ArgumentParser(description="Promote or demote a user's admin status.")
+app/scripts/make_admin.py:26:    parser.add_argument("--revoke", action="store_true", help="Remove admin rights instead of granting them")
+app/scripts/make_admin.py:36:        user.is_admin = not args.revoke
+app/seed_data.py:3:official links). This is a seed, not the ceiling — the admin API is how
+app/seed_data.py:66:         official_link="https://www.sbfi.admin.ch/", tags=["Switzerland", "Research"],
+app/services/play_billing.py:172:    """True if the student has paid (or is an admin). Ignores the gating date."""
+app/services/play_billing.py:173:    if user.is_admin:
+app/services/push.py:49:    """Runs in the background after an admin adds a scholarship."""
+=== routers ===
+app/routers:
+__init__.py
+__pycache__/
+advisor.py
+auth.py
+notifications.py
+profile.py
+scholarships.py
+settings.py
+share.py
+subscription.py
+tracker.py
+
+app/static:
+delete-account.html
+privacy-policy.html

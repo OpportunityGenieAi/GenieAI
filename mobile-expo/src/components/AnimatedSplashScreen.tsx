@@ -1,13 +1,19 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Easing, Image, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, fonts } from '../theme/colors';
+
+// The tagline sits in two centred lines under the app name. Each word animates in on its own.
+const LINE_1 = ['AI-powered', 'study'];
+const LINE_2 = ['funding', 'platform'];
+const WORD_COUNT = LINE_1.length + LINE_2.length;
 
 /**
  * Plays a short entrance animation on app launch:
  * - the genie logo fades and scales in at the center
  * - a graduation cap icon flies in from the left (the genie's left hand)
  * - a certificate/$ icon flies in from the right (the genie's right hand)
+ * - the tagline "AI-powered study funding platform" appears word by word under the name
  * - everything settles, holds briefly, then fades out to reveal the app
  *
  * Calls onFinish() once the animation completes.
@@ -22,7 +28,18 @@ export function AnimatedSplashScreen({ onFinish }: { onFinish: () => void }) {
   const glowOpacity = useRef(new Animated.Value(0)).current;
   const containerOpacity = useRef(new Animated.Value(1)).current;
 
+  // One opacity + one small upward slide per tagline word
+  const wordOpacity = useRef(Array.from({ length: WORD_COUNT }, () => new Animated.Value(0))).current;
+  const wordShift = useRef(Array.from({ length: WORD_COUNT }, () => new Animated.Value(10))).current;
+
   useEffect(() => {
+    const wordAnimations = wordOpacity.map((op, i) =>
+      Animated.parallel([
+        Animated.timing(op, { toValue: 1, duration: 380, easing: Easing.out(Easing.ease), useNativeDriver: true }),
+        Animated.timing(wordShift[i], { toValue: 0, duration: 380, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
+      ]),
+    );
+
     Animated.sequence([
       // Logo appears first
       Animated.parallel([
@@ -37,12 +54,31 @@ export function AnimatedSplashScreen({ onFinish }: { onFinish: () => void }) {
         Animated.timing(certOpacity, { toValue: 1, duration: 350, useNativeDriver: true }),
         Animated.timing(glowOpacity, { toValue: 1, duration: 500, useNativeDriver: true }),
       ]),
+      // The tagline settles in under the name, one word after another
+      Animated.stagger(140, wordAnimations),
       // Hold for a beat so it reads clearly
-      Animated.delay(500),
+      Animated.delay(700),
       // Fade the whole splash out
       Animated.timing(containerOpacity, { toValue: 0, duration: 350, easing: Easing.in(Easing.ease), useNativeDriver: true }),
     ]).start(() => onFinish());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const renderLine = (words: string[], offset: number) => (
+    <View style={styles.taglineRow}>
+      {words.map((word, i) => {
+        const idx = offset + i;
+        return (
+          <Animated.Text
+            key={word}
+            style={[styles.taglineWord, { opacity: wordOpacity[idx], transform: [{ translateY: wordShift[idx] }] }]}
+          >
+            {word}
+          </Animated.Text>
+        );
+      })}
+    </View>
+  );
 
   return (
     <Animated.View style={[styles.container, { opacity: containerOpacity }]}>
@@ -67,13 +103,18 @@ export function AnimatedSplashScreen({ onFinish }: { onFinish: () => void }) {
       <Animated.Text style={[styles.title, { opacity: logoOpacity }]}>
         Opportunity<Text style={{ color: colors.blue }}>Genie</Text> AI
       </Animated.Text>
+
+      <View style={styles.tagline} accessible accessibilityLabel="AI-powered study funding platform">
+        {renderLine(LINE_1, 0)}
+        {renderLine(LINE_2, LINE_1.length)}
+      </View>
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: colors.bg,
     alignItems: 'center',
     justifyContent: 'center',
@@ -101,7 +142,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: '#fff',
+    backgroundColor: colors.card,
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: '#000',
@@ -123,5 +164,20 @@ const styles = StyleSheet.create({
     fontFamily: fonts.extraBold,
     fontSize: 19,
     color: colors.ink,
+  },
+  tagline: {
+    marginTop: 22,
+    alignItems: 'center',
+  },
+  taglineRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+  },
+  taglineWord: {
+    fontFamily: fonts.extraBold,
+    fontSize: 24,
+    lineHeight: 32,
+    color: colors.ink,
+    marginHorizontal: 4,
   },
 });

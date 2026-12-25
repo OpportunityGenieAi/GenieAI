@@ -116,7 +116,7 @@ def main():
             for attempt in (1, 2, 3):
                 try:
                     text = _generate(db, SYSTEM, [{"role": "user", "content": build_prompt(s)}], 2200)
-                    data = clean(json.loads(text[text.index("{"): text.rindex("}") + 1]))
+                    data = clean(json.loads(text[text.index("{"): text.rindex("}") + 1], strict=False))
                     break
                 except Exception as e:  # busy / quota / bad JSON
                     msg = str(getattr(e, "detail", e))[:100]
