@@ -12,7 +12,7 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.deps import get_current_user
+from app.deps import get_current_user, get_current_user_optional
 from app.models import User
 from app.models_cv import CvDocument, CvOrder
 from app.routers.consultations import _acknowledge, _verify_with_google  # same Google Play checks as consultations
@@ -26,6 +26,13 @@ router = APIRouter(prefix="/cv", tags=["cv"])
 PRODUCT = os.environ.get("CV_PRODUCT", "cv_export")
 USES_PER_PURCHASE = int(os.environ.get("CV_USES_PER_PURCHASE", "5"))
 LINK_DAYS = 7
+# Launch switch: off until CV_PUBLIC=true on Railway. CV_BETA_EMAILS (comma separated) can use it before that.
+CV_PUBLIC = os.environ.get("CV_PUBLIC", "").lower() in ("1", "true", "yes")
+BETA = {e.strip().lower() for e in os.environ.get("CV_BETA_EMAILS", "").split(",") if e.strip()}
+
+
+def _allowed(user) -> bool:
+    return CV_PUBLIC or (user is not None and str(getattr(user, "email", "") or "").lower() in BETA)
 MAX_PHOTO = 1_500_000
 
 
@@ -77,6 +84,11 @@ def _prepare(b: BuildIn, tpl: dict):
     return doc, words, trimmed
 
 
+@router.get("/enabled")
+def enabled(user=Depends(get_current_user_optional)):
+    return {"enabled": _allowed(user)}
+
+
 @router.get("/templates")
 def templates():
     return {
@@ -87,6 +99,8 @@ def templates():
 
 @router.post("/verify")
 def verify(payload: VerifyIn, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    if not _allowed(user):
+        raise HTTPException(status_code=404, detail="Not available yet.")
     token, product = payload.purchase_token.strip(), payload.product_id.strip()
     if not token or len(token) > 2000 or product != PRODUCT:
         raise HTTPException(status_code=400, detail="That purchase isn't recognised.")
@@ -130,6 +144,8 @@ def check(b: BuildIn, user: User = Depends(get_current_user)):
 
 @router.post("/generate")
 def generate(b: BuildIn, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    if not _allowed(user):
+        raise HTTPException(status_code=404, detail="Not available yet.")
     if not b.order_id:
         raise HTTPException(status_code=402, detail="Please complete the payment first.")
     order = db.query(CvOrder).filter(CvOrder.id == b.order_id, CvOrder.user_id == str(user.id)).first()

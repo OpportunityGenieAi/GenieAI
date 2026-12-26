@@ -14,6 +14,7 @@ export interface GenResult { download_path: string; filename: string; words: num
 export interface CvOrderInfo { order_id: string; uses_left: number }
 
 export const CvApi = {
+  enabled: (): Promise<{ enabled: boolean }> => api.get('/cv/enabled', { auth: true }),
   verify: (purchase_token: string, product_id: string): Promise<CvOrderInfo> =>
     api.post('/cv/verify', { purchase_token, product_id }, { auth: true }),
   orders: (): Promise<CvOrderInfo[]> => api.get('/cv/orders/mine', { auth: true }),
