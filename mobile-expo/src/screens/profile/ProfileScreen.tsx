@@ -11,6 +11,7 @@ import { FeatureGate } from '../../components/FeatureGate';
 import ConsultationCard from '../../components/ConsultationCard';
 import AboutCard from '../../components/AboutCard';
 import ApplicationServiceCard from '../../components/ApplicationServiceCard';
+import CvProfileCard from '../../components/CvProfileCard';
 
 const LEVELS = ['Undergraduate', "Master's", 'PhD', 'Postdoc'];
 const LEADERSHIP = ['None', 'Some', 'Extensive'];
@@ -243,6 +244,9 @@ export default function ProfileScreen() {
           </>
         )}
       </View>
+
+      {/* Genie Europass CV Builder */}
+      <CvProfileCard />
 
       {/* One-week application service */}
       <ApplicationServiceCard />
